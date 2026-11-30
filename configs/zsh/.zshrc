@@ -6,7 +6,7 @@
 
 # Shortcut to this dotfiles path is $DOTFILES.
 # This is used in the zsh config files to source other files and to load custom functions.
-# (prezto uses this to source the modules folder in zpreztorc file)
+# (Using zephyr now instead of prezto, but prezto uses this to source the modules folder in zpreztorc file)
 export DOTFILES="$HOME/.dotfiles"
 
 # Your default editor
