@@ -17,7 +17,7 @@ usage = "latest"
 
 # Core tools
 go = "latest"
-node = "v24"
+node = "v26"
 python = "latest"
 rust = { version = "latest", components = "rust-analyzer,clippy" }
 uv = "latest"
