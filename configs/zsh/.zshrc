@@ -10,7 +10,7 @@
 export DOTFILES="$HOME/.dotfiles"
 
 # Your default editor
-export EDITOR='vim'
+export EDITOR='nvim'
 export VISUAL='code'
 
 # Load the main zsh config file, which contains the minimum defaults.
