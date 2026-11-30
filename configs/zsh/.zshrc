@@ -76,6 +76,10 @@ autoload -Uz _zinit
 # ----------------
 # Order matters for Syntax Highlighting, history-substring-search, autosuggestions
 # To elaborate, the relative order of loading the modules would be syntax-highlighting, history-substring-search, autosuggestions and prompt.
+
+# F-Sy-H's default max-length (1000) is shorter than its own `fsh_theme --test` preview buffer (1191 chars).
+zstyle ':fsh:config' max-length 2000
+
 zinit ice depth"1"; zinit light z-shell/F-Sy-H
 # Using Atuin and this is not needed for history search
 # zinit ice depth"1"; zinit light zsh-users/zsh-history-substring-search
@@ -91,6 +95,9 @@ zinit light trapd00r/LS_COLORS
 
 # This will source the remote files from ohmyzsh/plugins.
 zinit snippet OMZP::extract
+
+# Re-initialize completions and replay compdefs for zinit plugins loaded after Zephyr's compinit.
+zicompinit; zicdreplay
 
 # TODO: Not if I need this or make it better from the standard way of loading it.
 # # Load starship theme
