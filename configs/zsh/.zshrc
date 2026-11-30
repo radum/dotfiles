@@ -18,6 +18,13 @@ export VISUAL='code'
 # But the plugins folder `configs/zsh/zephyr/plugins` will be loaded.
 source "$DOTFILES/configs/zsh/zsh-config.zsh"
 
+# ❯ Source other cofiguration files (PATHs, aliases, functions, etc.).
+# Sourcing these before Zephyr/Zinit ensures tools installed in $HOME/.local/bin or $CARGO_HOME/bin
+# are already on PATH when plugins or atclone hooks run.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+source $DOTFILES/configs/zsh/zsh-path.zsh
+source $DOTFILES/configs/zsh/zsh-aliases.zsh
+
 # ❯ Source Zephyr.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Use zstyle to specify which plugins you want. Order matters.
