@@ -77,7 +77,8 @@ autoload -Uz _zinit
 # Order matters for Syntax Highlighting, history-substring-search, autosuggestions
 # To elaborate, the relative order of loading the modules would be syntax-highlighting, history-substring-search, autosuggestions and prompt.
 zinit ice depth"1"; zinit light z-shell/F-Sy-H
-zinit ice depth"1"; zinit light zsh-users/zsh-history-substring-search
+# Using Atuin and this is not needed for history search
+# zinit ice depth"1"; zinit light zsh-users/zsh-history-substring-search
 zinit ice depth"1"; zinit light zsh-users/zsh-autosuggestions
 zinit ice depth"1"; zinit light zsh-users/zsh-completions
 zinit ice depth"1"; zinit light djui/alias-tips
@@ -101,11 +102,6 @@ zinit snippet OMZP::extract
 #           atpull"%atclone" src"init.zsh"
 # zinit light starship/starship
 # ----------------
-
-# ❯ Source other cofiguration files (PATHs, aliases, functions, etc.).
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-source $DOTFILES/configs/zsh/zsh-path.zsh
-source $DOTFILES/configs/zsh/zsh-aliases.zsh
 
 # ❯ Source local "secret" stuff.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
