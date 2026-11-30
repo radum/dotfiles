@@ -73,6 +73,12 @@ tasks:
         - "configs/zsh/zephyr/runcoms/zshenv|$HOME/.zshenv"
         # Main zshrc symlink (this is the main entry point for zsh configuration, and it sources the other runcoms).
         - "configs/zsh/.zshrc|$HOME/.zshrc"
+        # User completions directory (automatically added to fpath by Zephyr's completion plugin).
+        # It does this:
+        # # Allow Fish-like user contributed completions.
+        # fpath=($__zsh_config_dir/completions(-/FN) $fpath)
+        # TODO: Not sure if this a robust way to handle completions, but it works for now.
+        - "configs/zsh/completions|$HOME/.config/zsh/completions"
     cmds:
       - for:
           var: DOTFILES

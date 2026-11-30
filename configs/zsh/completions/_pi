@@ -1,0 +1,344 @@
+#compdef pi
+
+# Zsh completion for pi (AI coding agent harness)
+# https://github.com/earendil-works/pi
+#
+# Symlinked to ~/.config/zsh/completions which Zephyr's completion plugin
+# automatically adds to fpath before compinit runs. After editing, reload with:
+# unfunction _pi; autoload -Uz _pi (or `run_compinit -f` / restart the shell).
+
+: ${PI_AGENT_DIR:=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}}
+
+# ── Dynamic value helpers ───────────────────────────────────────────────────
+
+(( $+functions[_pi_models] )) || _pi_models() {
+  local -a models
+  # Output: header row, then "provider  model  context ..."
+  models=(${(f)"$(_call_program models pi --offline --list-models 2>/dev/null | awk 'NR>1 && NF {print $1"/"$2}')"})
+  # Also offer bare model ids (pi does fuzzy matching on them).
+  models+=(${models#*/})
+  _describe -t models 'model' models
+}
+
+(( $+functions[_pi_model_patterns] )) || _pi_model_patterns() {
+  local -a models
+  models=(${(f)"$(_call_program models pi --offline --list-models 2>/dev/null | awk 'NR>1 && NF {print $1"/"$2}')"})
+  _sequence -s , compadd -a models
+}
+
+(( $+functions[_pi_providers] )) || _pi_providers() {
+  local -a providers
+  providers=(${(f)"$(_call_program providers pi --offline --list-models 2>/dev/null | awk 'NR>1 && NF {print $1}' | sort -u)"})
+  # Providers with stored credentials.
+  if (( $+commands[jq] )) && [[ -r $PI_AGENT_DIR/auth.json ]]; then
+    providers+=(${(f)"$(jq -r 'keys[]' $PI_AGENT_DIR/auth.json 2>/dev/null)"})
+  fi
+  # Well-known built-in providers.
+  providers+=(anthropic openai azure-openai google deepseek openrouter github-copilot openai-codex nvidia)
+  _wanted providers expl 'provider' compadd -- ${(u)providers}
+}
+
+(( $+functions[_pi_auth_providers] )) || _pi_auth_providers() {
+  local -a providers
+  if (( $+commands[jq] )) && [[ -r $PI_AGENT_DIR/auth.json ]]; then
+    providers=(${(f)"$(jq -r 'keys[]' $PI_AGENT_DIR/auth.json 2>/dev/null)"})
+  fi
+  _wanted providers expl 'logged-in provider' compadd -a providers
+}
+
+(( $+functions[_pi_thinking] )) || _pi_thinking() {
+  local -a levels=(off minimal low medium high xhigh max)
+  _wanted levels expl 'thinking level' compadd -a levels
+}
+
+(( $+functions[_pi_tools] )) || _pi_tools() {
+  local -a tools=(read bash edit write grep find ls codemode 'mcp__*')
+  _sequence -s , compadd -a tools
+}
+
+(( $+functions[_pi_sessions] )) || _pi_sessions() {
+  # Sessions for the current directory: ~/.pi/agent/sessions/--<cwd with / as ->--/<ts>_<id>.jsonl
+  local dir=$PI_AGENT_DIR/sessions/--${${PWD#/}//\//-}--
+  local -a files sessions
+  local f base
+  files=($dir/*.jsonl(N.om))
+  for f in $files; do
+    base=${f:t:r}
+    # "<id>:<timestamp>" for _describe
+    sessions+=("${base#*_}:${base%%_*}")
+  done
+  _alternative \
+    "sessions:session id:((${(j: :)${(q)sessions}}))" \
+    'files:session file:_files -g "*.jsonl(-.)"'
+}
+
+(( $+functions[_pi_packages] )) || _pi_packages() {
+  local -a pkgs
+  if (( $+commands[jq] )); then
+    local f
+    for f in $PI_AGENT_DIR/settings.json .pi/settings.json; do
+      [[ -r $f ]] && pkgs+=(${(f)"$(jq -r '.packages[]? | if type == "string" then . else .source end' $f 2>/dev/null)"})
+    done
+  fi
+  _wanted packages expl 'installed package' compadd -a pkgs
+}
+
+(( $+functions[_pi_mcp_servers] )) || _pi_mcp_servers() {
+  local -a servers
+  if (( $+commands[jq] )); then
+    local f
+    for f in $PI_AGENT_DIR/mcp.json .pi/mcp.json; do
+      [[ -r $f ]] && servers+=(${(f)"$(jq -r '.mcpServers // {} | keys[]' $f 2>/dev/null)"})
+    done
+  fi
+  _wanted servers expl 'MCP server' compadd -- ${(u)servers}
+}
+
+(( $+functions[_pi_themes] )) || _pi_themes() {
+  local -a themes=(dark light)
+  themes+=($PI_AGENT_DIR/themes/*.json(N:t:r) .pi/themes/*.json(N:t:r))
+  _wanted themes expl 'theme' compadd -- ${(u)themes}
+}
+
+# ── Subcommands ─────────────────────────────────────────────────────────────
+
+(( $+functions[_pi_trust_opts] )) || _pi_trust_opts() {
+  reply=(
+    '(-a --approve -na --no-approve)'{-a,--approve}'[trust project-local files for this command]'
+    '(-a --approve -na --no-approve)'{-na,--no-approve}'[ignore project-local files for this command]'
+  )
+}
+
+(( $+functions[_pi_auth] )) || _pi_auth() {
+  local curcontext=$curcontext state line ret=1
+  local -a cred_opts=(
+    '--provider[resolve credentials for a provider]:provider:_pi_providers'
+    '--model[resolve credentials from a model]:model:_pi_models'
+  )
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[show help]' \
+    '1: :->cmd' \
+    '*:: :->args' && ret=0
+  case $state in
+    cmd)
+      local -a cmds=(
+        'login:sign in with an account or save an API key'
+        'logout:remove stored credentials'
+        'print-api-key:print the resolved API key'
+        'print-bearer-token:print a resolved OAuth bearer token'
+        'check:print ready, not_ready or invalid'
+      )
+      _describe -t commands 'auth command' cmds && ret=0
+      ;;
+    args)
+      curcontext=${curcontext%:*}-$line[1]:
+      case $line[1] in
+        login)
+          _arguments \
+            '--api-key[save an API key instead of signing in]' \
+            '--no-browser[do not open a browser]' \
+            '1:provider:_pi_providers' && ret=0 ;;
+        logout)
+          _arguments '1:provider:_pi_auth_providers' && ret=0 ;;
+        print-api-key)
+          _arguments $cred_opts && ret=0 ;;
+        print-bearer-token)
+          _arguments $cred_opts \
+            '--min-expiry[minimum remaining token lifetime]:duration (e.g. 30m, 1h):' && ret=0 ;;
+        check)
+          _arguments $cred_opts \
+            '--json[print result as JSON]' \
+            '--credentials[emit the credential]' \
+            '--no-refresh[do not refresh expired OAuth credentials]' && ret=0 ;;
+      esac
+      ;;
+  esac
+  return ret
+}
+
+(( $+functions[_pi_mcp] )) || _pi_mcp() {
+  local curcontext=$curcontext state line ret=1
+  local local_opt='(-l --local)'{-l,--local}'[use .pi/mcp.json in the current project]'
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[show help]' \
+    '1: :->cmd' \
+    '*:: :->args' && ret=0
+  case $state in
+    cmd)
+      local -a cmds=(
+        'add:add or replace a server in mcp.json'
+        'remove:remove a server from mcp.json'
+        'list:show state, tools and errors'
+        'login:sign in through the browser'
+        'logout:delete stored OAuth credentials'
+      )
+      _describe -t commands 'mcp command' cmds && ret=0
+      ;;
+    args)
+      curcontext=${curcontext%:*}-$line[1]:
+      case $line[1] in
+        add)
+          _arguments -S \
+            '(-l --local)'{-l,--local}'[use .pi/mcp.json in the current project]' \
+            '--url[streamable HTTP server URL]:url:_urls' \
+            '*--env[environment variable for a stdio server]:KEY=VALUE:' \
+            '--cwd[working directory for a stdio server]:directory:_directories' \
+            '*--header[HTTP header]:KEY=VALUE:' \
+            '--bearer-token-env-var[env var holding the bearer token]:variable:_parameters -g "*export*"' \
+            '--oauth-client-id[pre-registered OAuth client id]:client id:' \
+            '--oauth-client-secret[OAuth client secret]:secret:' \
+            '--oauth-callback-port[fixed OAuth callback port]:port:' \
+            '--oauth-client-name[client name sent when registering]:name:' \
+            '--oauth-client-registration[client registration mode]:mode:(auto cimd dcr)' \
+            '--exposure[how tools are exposed]:mode:(codemode deferred direct hidden)' \
+            '--description[what the server offers]:text:' \
+            '1:server name:_pi_mcp_servers' \
+            '*:: :_normal' && ret=0 ;;
+        remove|logout)
+          _arguments \
+            '(-l --local)'{-l,--local}'[use .pi/mcp.json in the current project]' \
+            '1:server:_pi_mcp_servers' && ret=0 ;;
+        login)
+          _arguments \
+            '(-l --local)'{-l,--local}'[use .pi/mcp.json in the current project]' \
+            '--timeout[sign-in timeout]:seconds:' \
+            '1:server:_pi_mcp_servers' && ret=0 ;;
+        list)
+          _arguments '--json[print as JSON]' && ret=0 ;;
+      esac
+      ;;
+  esac
+  return ret
+}
+
+# ── Main ────────────────────────────────────────────────────────────────────
+
+_pi() {
+  local curcontext=$curcontext state line ret=1
+  local -a reply trust_opts
+  typeset -A opt_args
+  _pi_trust_opts; trust_opts=($reply)
+
+  # Subcommand dispatch (only when it's the first word).
+  if (( CURRENT > 2 )) && [[ $words[2] == (install|remove|uninstall|update|list|config|auth|mcp) ]]; then
+    local subcmd=$words[2]
+    shift words; (( CURRENT-- ))
+    curcontext=${curcontext%:*:*}:pi-$subcmd:
+    case $subcmd in
+      install)
+        _arguments $trust_opts \
+          '(-l --local)'{-l,--local}'[install project-locally (.pi/settings.json)]' \
+          '(-h --help)'{-h,--help}'[show help]' \
+          '1:source (npm\:pkg, git\:repo, URL or path):_files' && return 0
+        return 1 ;;
+      remove|uninstall)
+        _arguments $trust_opts \
+          '(-l --local)'{-l,--local}'[remove from project settings]' \
+          '(-h --help)'{-h,--help}'[show help]' \
+          '1:package:_pi_packages' && return 0
+        return 1 ;;
+      update)
+        _arguments $trust_opts \
+          '--self[update pi only]' \
+          '--extensions[update installed packages only]' \
+          '--models[refresh model catalogs only]' \
+          '--all[update pi and installed packages]' \
+          '--extension[update one package only]:package:_pi_packages' \
+          '--force[reinstall pi even if already latest]' \
+          '(-h --help)'{-h,--help}'[show help]' \
+          '1:target:{_alternative "targets:target:(self pi)" "packages:package:_pi_packages"}' && return 0
+        return 1 ;;
+      list)
+        _arguments $trust_opts '(-h --help)'{-h,--help}'[show help]' && return 0
+        return 1 ;;
+      config)
+        _arguments $trust_opts \
+          '(-l --local)'{-l,--local}'[edit project overrides]' \
+          '(-h --help)'{-h,--help}'[show help]' && return 0
+        return 1 ;;
+      auth)
+        _pi_auth; return ;;
+      mcp)
+        _pi_mcp; return ;;
+    esac
+  fi
+
+  _arguments -s -S -C \
+    '--provider[provider to search for --model]:provider:_pi_providers' \
+    '--model[model pattern or ID (provider/id\[:thinking\])]:model:_pi_models' \
+    '--api-key[API key]:key:' \
+    '--system-prompt[system prompt]:text:' \
+    '*--append-system-prompt[append text or file contents to the system prompt]:text or file:_files' \
+    '--mode[output mode]:mode:(text json rpc)' \
+    '(-p --print)'{-p,--print}'[non-interactive mode: process prompt and exit]' \
+    '(-c --continue -r --resume --session --fork)'{-c,--continue}'[continue the most recent session]' \
+    '(-c --continue -r --resume --session --fork)'{-r,--resume}'[pick a session to resume]' \
+    '(-c --continue -r --resume --session --fork)--session[open a session by path or ID]:session:_pi_sessions' \
+    '--session-id[use or create a session with this ID]:session id:_pi_sessions' \
+    '(-c --continue -r --resume --session --fork)--fork[fork a session into the current directory]:session:_pi_sessions' \
+    '--session-dir[directory for session storage]:directory:_directories' \
+    '--no-session[do not save session]' \
+    '(-n --name)'{-n,--name}'[set session display name]:name:' \
+    '--models[comma-separated model patterns for Ctrl+P cycling]:patterns:_pi_model_patterns' \
+    '(-nt --no-tools)'{-nt,--no-tools}'[disable all tools by default]' \
+    '(-nbt --no-builtin-tools)'{-nbt,--no-builtin-tools}'[disable built-in tools, keep extension tools]' \
+    '(-t --tools)'{-t,--tools}'[comma-separated tool allowlist]:tools:_pi_tools' \
+    '(-xt --exclude-tools)'{-xt,--exclude-tools}'[comma-separated tool denylist]:tools:_pi_tools' \
+    '--thinking[thinking level]:level:_pi_thinking' \
+    '*'{-e,--extension}'[load an extension file or builtin:<name>]:extension:_files' \
+    '(-ne --no-extensions)'{-ne,--no-extensions}'[disable extension discovery]' \
+    '--no-mcp[disable built-in MCP support]' \
+    '*--skill[load a skill file or directory]:skill:_files' \
+    '(-ns --no-skills)'{-ns,--no-skills}'[disable skills]' \
+    '*--prompt-template[load a prompt template file or directory]:template:_files' \
+    '(-np --no-prompt-templates)'{-np,--no-prompt-templates}'[disable prompt templates]' \
+    '*--theme[load a theme file or directory]:theme:_files' \
+    '--use-theme[initial interactive theme]:theme:_pi_themes' \
+    '--no-themes[disable theme discovery]' \
+    '(-nc --no-context-files)'{-nc,--no-context-files}'[disable AGENTS.md/CLAUDE.md loading]' \
+    '--export[export session file to HTML and exit]:session file:_files -g "*.jsonl(-.)"' \
+    '--list-models[list available models]::search:' \
+    '--verbose[force verbose startup]' \
+    '--tui-mode[TUI mode]:mode:(fullscreen regular)' \
+    $trust_opts \
+    '--offline[disable startup network operations]' \
+    '--plan[start in plan mode]' \
+    '(- *)'{-h,--help}'[show help]' \
+    '(- *)'{-v,--version}'[show version]' \
+    '1: :->first' \
+    '*: :->args' && ret=0
+
+  case $state in
+    first)
+      local -a cmds=(
+        'install:install extension source and add to settings'
+        'remove:remove extension source from settings'
+        'uninstall:alias for remove'
+        'update:update pi, extensions or model catalogs'
+        'list:list installed extensions'
+        'config:enable/disable package resources'
+        'auth:log in/out or check provider credentials'
+        'mcp:manage MCP servers'
+      )
+      _alternative \
+        'commands:command:{_describe -t commands command cmds}' \
+        'files:@file:_pi_at_files' && ret=0
+      ;;
+    args)
+      _pi_at_files && ret=0
+      ;;
+  esac
+  return ret
+}
+
+# Complete "@path" file references for prompts.
+(( $+functions[_pi_at_files] )) || _pi_at_files() {
+  if [[ $PREFIX == @* ]]; then
+    compset -P '@'
+    _files
+  else
+    _message 'message (or @file)'
+  fi
+}
+
+_pi "$@"

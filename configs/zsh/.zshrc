@@ -60,7 +60,7 @@ fi
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 source "${ZINIT_HOME}/zinit.zsh"
 
-# Because we source zinit.zsh after compinit (prezto does it in the completeions module) we need this:
+# Because we source zinit.zsh after compinit (zephyr does it in the completion plugin) we need this:
 # (from https://github.com/zdharma-continuum/zinit docs)
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
