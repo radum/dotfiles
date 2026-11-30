@@ -24,21 +24,21 @@ source "$DOTFILES/configs/zsh/zsh-config.zsh"
 export ZSH_CUSTOM="$DOTFILES/configs/zsh/zephyr"
 export ZFUNCDIR="$DOTFILES/configs/zsh/functions"
 zephyr_plugins=(
-  local-environment \
-  homebrew \
-  color \
-  compstyle \
-  completion \
-  directory \
-  editor \
-  helper \
-  history \
+  local-environment
+  homebrew
+  color
+  compstyle
+  completion
+  directory
+  editor
+  helper
+  history
   # Use a $ZDOTDIR/functions directory to store lazy-loaded zsh function files.
-  zfunctions \
-  macos \
+  zfunctions
+  macos
   # [FZF-TV] Trying television for a while so FZF is disabled for now.
-  # local-fzf \
-  local-thefuck \
+  # local-fzf
+  local-thefuck
   local-command-time
 )
 zstyle ':zephyr:load' plugins $zephyr_plugins
@@ -78,7 +78,7 @@ zinit ice depth"1"; zinit light djui/alias-tips
 # https://zdharma-continuum.github.io/zinit/wiki/LS_COLORS-explanation/
 zinit ice atclone"dircolors -b LS_COLORS > lscolors.sh" \
     atpull'%atclone' pick"lscolors.sh" nocompile'!' \
-    atload'zstyle ":completion:*" list-colors “${(s.:.)LS_COLORS}”'
+	atload'zstyle ":completion:*" list-colors "${(@s.:.)LS_COLORS}"'
 zinit light trapd00r/LS_COLORS
 
 # This will source the remote files from ohmyzsh/plugins.
