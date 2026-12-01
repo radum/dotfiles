@@ -87,11 +87,12 @@ zinit ice depth"1"; zinit light zsh-users/zsh-autosuggestions
 zinit ice depth"1"; zinit light zsh-users/zsh-completions
 zinit ice depth"1"; zinit light djui/alias-tips
 
-# https://zdharma-continuum.github.io/zinit/wiki/LS_COLORS-explanation/
-zinit ice atclone"dircolors -b LS_COLORS > clrs.zsh" \
-    atpull'%atclone' pick"clrs.zsh" nocompile'!' \
-    atload'zstyle ":completion:*" list-colors “${(s.:.)LS_COLORS}”'
-zinit light trapd00r/LS_COLORS
+# Generate LS_COLORS via vivid (used by lsd and Zsh completions or other tools that rely on LS_COLORS)
+if (( $+commands[vivid] )); then
+  export LS_COLORS="$(vivid generate catppuccin-mocha)"
+  zstyle ':completion:*:default' list-colors "${(@s.:.)LS_COLORS}"
+  zstyle ':completion:*' list-colors "${(@s.:.)LS_COLORS}"
+fi
 
 # This will source the remote files from ohmyzsh/plugins.
 zinit snippet OMZP::extract
