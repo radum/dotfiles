@@ -14,11 +14,11 @@ export EDITOR='nvim'
 export VISUAL='code'
 
 # Load the main zsh config file, which contains the minimum defaults.
-# Most of the configs in `zsh-config.zsh` are disabled because we are uzing zephyr bellow.
+# Most of the configs in `zsh-config.zsh` are disabled because we are using zephyr below.
 # But the plugins folder `configs/zsh/zephyr/plugins` will be loaded.
 source "$DOTFILES/configs/zsh/zsh-config.zsh"
 
-# ❯ Source other cofiguration files (PATHs, aliases, functions, etc.).
+# ❯ Source other configuration files (PATHs, aliases, functions, etc.).
 # Sourcing these before Zephyr/Zinit ensures tools installed in $HOME/.local/bin or $CARGO_HOME/bin
 # are already on PATH when plugins or atclone hooks run.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -88,9 +88,9 @@ zinit ice depth"1"; zinit light zsh-users/zsh-completions
 zinit ice depth"1"; zinit light djui/alias-tips
 
 # https://zdharma-continuum.github.io/zinit/wiki/LS_COLORS-explanation/
-zinit ice atclone"dircolors -b LS_COLORS > lscolors.sh" \
-    atpull'%atclone' pick"lscolors.sh" nocompile'!' \
-	atload'zstyle ":completion:*" list-colors "${(@s.:.)LS_COLORS}"'
+zinit ice atclone"dircolors -b LS_COLORS > clrs.zsh" \
+    atpull'%atclone' pick"clrs.zsh" nocompile'!' \
+    atload'zstyle ":completion:*" list-colors “${(s.:.)LS_COLORS}”'
 zinit light trapd00r/LS_COLORS
 
 # This will source the remote files from ohmyzsh/plugins.

@@ -69,6 +69,10 @@ brew "peterldowns/tap/localias"
 brew "pandoc"
 # A better whois and domain intelligence toolkit. Interactive TUI with tabbed views for WHOIS, DNS, mail, SSL/TLS, HTTP headers, SEO analysis, and tech stack detection.
 brew "quien"
+# A tool to generate and manage color schemes for your terminal.
+# A themeable LS_COLORS generator with a rich filetype datebase.
+# I am using this in ZSH.
+brew "vivid"
 
 # Atuin replaces your existing shell history with a SQLite database, and records additional context for your commands.
 brew "atuin"
