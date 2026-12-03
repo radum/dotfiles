@@ -8,13 +8,16 @@ alias docker_prune="docker system prune --volumes -fa"
 alias ping='prettyping --nolegend'
 alias preview="fzf --preview 'bat --color \"always\" {}'"
 alias clear='[ $[$RANDOM % 10] = 0 ] && timeout 3 cmatrix; clear || clear'
+
 # Brew - Show all installs and their dependencies
-alias brew-deps=brew list | while read -r cask; do
-	# shellcheck disable=SC2039,SC1087,SC2154,SC2086
-	echo -n $fg[blue] $cask $fg[white]
-	brew deps "$cask" | awk '{printf(" %s ", $0)}'
-	echo ""
-done
+brew-deps() {
+	brew list | while read -r cask; do
+		# shellcheck disable=SC2039,SC1087,SC2154,SC2086
+		echo -n $fg[blue] $cask $fg[white]
+		brew deps "$cask" | awk '{printf(" %s ", $0)}'
+		echo ""
+	done
+}
 
 ## Dev specific
 alias editorconfig="cp ~/.dotfiles/configs/editorconfig/.editorconfig ."

@@ -35,3 +35,17 @@ tasks:
       - task: mise:install:tools
       # Install shell tools, configurations and plugins
       - task: shell:install
+
+  update:
+    desc: Update system, dotfiles, and tools
+    summary: |
+      Updates the system, dotfiles, and tools by:
+      1. Updating all system dependencies
+      2. Updating dotfiles
+      3. Updating all tools defined in the global mise toml file
+    cmds:
+      # - task: system:update
+      # - task: dot:update
+      # - task: mise:update
+      # - task: shell:update
+      - task: shell:zinit:update

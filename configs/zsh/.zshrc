@@ -42,6 +42,7 @@ zephyr_plugins=(
   history
   # Use a $ZDOTDIR/functions directory to store lazy-loaded zsh function files.
   zfunctions
+  # This plugin loads macOS-specific helpers and functions. It already handles OSTYPE checks internally. So on Linux will not run.
   macos
   # [FZF-TV] Trying television for a while so FZF is disabled for now.
   # local-fzf

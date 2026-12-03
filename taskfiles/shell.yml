@@ -153,10 +153,10 @@ tasks:
       Update zinit to the latest version by pulling the latest changes from the repository. Also update all zinit plugins by running `zinit update` command.
     cmds:
       - cmd: |
-          # Self update
-          zinit self-update
-          # Plugin update
-          zinit update
+          # Self update and plugins update.
+          # We use zsh -ic to run the command in an interactive shell, ensuring that zinit is properly initialized.
+          # Task executes commands with its built-in POSIX shell (sh), where zsh doesn't load its configuration files.
+          zsh -ic 'zinit self-update && zinit update'
 
 # TODO: Do we need anything from here?
 # # prezto-contrib
