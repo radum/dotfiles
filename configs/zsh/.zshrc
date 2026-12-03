@@ -46,7 +46,6 @@ zephyr_plugins=(
   macos
   # [FZF-TV] Trying television for a while so FZF is disabled for now.
   # local-fzf
-  local-thefuck
   local-command-time
 )
 zstyle ':zephyr:load' plugins $zephyr_plugins
@@ -132,6 +131,7 @@ eval "$(mise activate zsh)"
 # source <(fzf --zsh)
 eval "$(tv init zsh)"
 eval "$(zoxide init zsh)"
+(( $+commands[pay-respects] )) && eval "$(pay-respects zsh --alias)"
 eval "$(atuin init zsh)"
 
 # # Anything bellow this line is most likely appended automatically by some script.

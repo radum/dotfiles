@@ -36,8 +36,8 @@ brew "lsd"
 brew "tldr"
 # ripgrep combines the usability of The Silver Searcher with the raw speed of grep - https://github.com/BurntSushi/ripgrep
 brew "ripgrep"
-# Programatically correct mistyped console commands
-brew "thefuck"
+# Command suggestions, command-not-found and thefuck replacement written in Rust - https://github.com/iffse/pay-respects
+brew "timescam/homebrew-tap/pay-respects"
 # A syntax-highlighting pager for git - https://github.com/dandavison/delta
 brew "git-delta"
 # Review diffs, files, and documents right in your terminal

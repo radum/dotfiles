@@ -44,7 +44,6 @@ zstyle ':prezto:load' pmodule \
   'rsync' \
   'alias-tips' \
   'command-not-found' \
-  'local-thefuck' \
   'local-zsh-command-time' \
   'local-fzf'
 
