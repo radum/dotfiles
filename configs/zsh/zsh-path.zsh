@@ -45,5 +45,4 @@ export CARGO_HOME="$HOME/.cargo"
 
 _ensure_first_path "$CARGO_HOME/bin"
 
-# _ensure_first_path "/opt/homebrew/opt/fzf/bin"
 _ensure_first_path "$HOME/.local/bin"

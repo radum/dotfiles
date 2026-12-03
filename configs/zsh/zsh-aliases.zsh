@@ -6,7 +6,7 @@ alias docker_prune="docker system prune --volumes -fa"
 
 ## Various
 alias ping='prettyping --nolegend'
-alias preview="fzf --preview 'bat --color \"always\" {}'"
+alias preview="tv files"
 alias clear='[ $[$RANDOM % 10] = 0 ] && timeout 3 cmatrix; clear || clear'
 
 # Brew - Show all installs and their dependencies
@@ -32,7 +32,7 @@ alias t="date +%H:%M"
 
 ## Helpers
 # Whenever I forget one of many zsh aliases (, I wonder what “alz” stands for… 🤔)
-alias alz="alias | fzf"
+alias alz="alias | tv"
 
 # Copy ssh key
 alias copyssh="pbcopy < $HOME/.ssh/id_rsa.pub"

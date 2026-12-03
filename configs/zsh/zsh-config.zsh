@@ -139,10 +139,3 @@ add-zsh-hook preexec _log_shell_history_preexec
 
 # # edit command line in $EDITOR
 # bindkey '^e' edit-command-line
-
-# # search history with fzf if installed, default otherwise
-# if test -d "$(brew --prefix)"/opt/fzf/shell; then
-# 	source "$(brew --prefix)"/opt/fzf/shell/key-bindings.zsh
-# else
-# 	bindkey '^R' history-incremental-search-backward
-# fi
