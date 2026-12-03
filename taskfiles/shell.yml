@@ -16,6 +16,7 @@ tasks:
       - task: fzf:install # [FZF-TV] Trying television for a while so FZF might be removed in the future.
       - task: zoxide:install
       - task: jujutsu:install
+      - task: jujutsu:configure
       - task: zellij:install # Terminal multiplexer but very slow TODO: Consider alternatives, Hashimoto was working on one.
       - task: prezto:install
       - task: zephyr:install
@@ -74,6 +75,26 @@ tasks:
       - which jj
     cmds:
       - mise exec cargo -- cargo binstall --strategies crate-meta-data jj-cli
+
+  jujutsu:configure:
+    internal: true
+    desc: Populate local Jujutsu user identity from global Git config
+    status:
+      - test -f "$HOME/.config/jj/conf.d/user.toml"
+    cmds:
+      - cmd: |
+          user_name="$(git config --global --get user.name || true)"
+          user_email="$(git config --global --get user.email || true)"
+          if [ -n "$user_name" ] && [ -n "$user_email" ]; then
+            mkdir -p "$HOME/.config/jj/conf.d"
+            cat <<EOF > "$HOME/.config/jj/conf.d/user.toml"
+          [user]
+          name = "$user_name"
+          email = "$user_email"
+          EOF
+          else
+            echo "Skipping jj user config: global git user.name/user.email not set"
+          fi
 
   zellij:install:
     internal: true

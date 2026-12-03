@@ -1,9 +1,6 @@
 "$schema" = "https://jj-vcs.github.io/jj/latest/config-schema.json"
 
-[user]
-name = "Radu Micu"
-email = "radu.micu@gmail.com"
-
+# User identity (name/email) lives outside the repo in ~/.config/jj/conf.d/user.toml
 
 [core]
 # https://github.com/jj-vcs/jj/blob/v0.25.0/docs/config.md#watchman
