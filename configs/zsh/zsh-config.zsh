@@ -44,13 +44,26 @@ ZSH_COMMAND_TIME_MIN_SECONDS=120
 # Don’t clear the screen after quitting a manual page.
 # MANPAGER='less -X'
 
-# Log bash history. Save commands run in a file for posterity
+# Log shell history to daily files in ~/.logs/ (zero forks, hook-safe)
 # ---------------------------
-LOG_FILE=~/.logs/shell-history-$(date +%Y-%m-%d).log
-if [[ ! -f "$LOG_FILE" ]]; then
-    touch "$LOG_FILE"
-fi
-preexec() { echo "$(date "+%Y-%m-%d.%H:%M:%S") $(pwd) $1" >>~/.logs/shell-history-$(date "+%Y-%m-%d").log; }
+zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS
+autoload -Uz add-zsh-hook
+
+_log_shell_history_preexec() {
+  # Skip commands starting with a leading space (mirrors HIST_IGNORE_SPACE for secrets)
+  [[ $1 == ' '* ]] && return
+
+  local log_dir="$HOME/.logs"
+  [[ -d $log_dir ]] || mkdir -p -m 700 "$log_dir"
+
+  local day ts
+  strftime -s day '%Y-%m-%d' $EPOCHSECONDS
+  strftime -s ts '%Y-%m-%d.%H:%M:%S' $EPOCHSECONDS
+
+  print -r -- "$ts $PWD $1" >> "$log_dir/shell-history-$day.log"
+}
+
+add-zsh-hook preexec _log_shell_history_preexec
 
 # # don't nice background tasks
 # # setopt NO_BG_NICE
