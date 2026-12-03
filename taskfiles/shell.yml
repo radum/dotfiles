@@ -17,7 +17,6 @@ tasks:
       - task: zoxide:install
       - task: jujutsu:install
       - task: jujutsu:configure
-      - task: zellij:install # Terminal multiplexer but very slow TODO: Consider alternatives, Hashimoto was working on one.
       - task: prezto:install
       - task: zephyr:install
       - task: zinit:install
@@ -95,16 +94,6 @@ tasks:
           else
             echo "Skipping jj user config: global git user.name/user.email not set"
           fi
-
-  zellij:install:
-    internal: true
-    desc: Install Zellij
-    summary: |
-      Zellij—a terminal multiplexer
-    status:
-      - which zellij
-    cmds:
-      - mise exec cargo -- cargo binstall zellij
 
   prezto:install:
     internal: true

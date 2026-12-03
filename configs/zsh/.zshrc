@@ -128,11 +128,11 @@ eval "$(starship init zsh)"
 # ❯ Load mise, atuin, fzf, tv, zoxide and others.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 eval "$(mise activate zsh)"
-eval "$(atuin init zsh)"
 # [FZF-TV] Trying television for a while so FZF is disabled for now.
 # source <(fzf --zsh)
 eval "$(tv init zsh)"
 eval "$(zoxide init zsh)"
+eval "$(atuin init zsh)"
 
 # # Anything bellow this line is most likely appended automatically by some script.
 # # ---------------------------

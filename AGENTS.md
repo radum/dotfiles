@@ -38,7 +38,7 @@ dependency management.
 - **Editor:** VSCode, Zed and Neovim (modern Lua configuration)
 - **Terminal:** Ghostty, Warp as fallback
 - **Shell:** Zsh with custom configuration
-- **Multiplexer:** zellij pluggable terminal workspace, with terminal multiplexer as the base feature
+- **Multiplexer:** Rex is a new type of terminal. It combines a native terminal app, built around the libghostty core, with a powerful multiplexer.
 - **Version Control:** Git with conventional commits
 
 ### Package Management

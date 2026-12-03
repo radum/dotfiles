@@ -55,8 +55,6 @@ tasks:
         # Television specific dotfiles.
         - "configs/television/config.toml|$HOME/.config/television/config.toml"
         - "configs/television/cable|$HOME/.config/television/cable"
-        # Zellij specific dotfiles.
-        - "configs/zellij/config.kdl|$HOME/.config/zellij/config.kdl"
         # Pi specific dotfiles.
         - "configs/pi/agent/extensions|$HOME/.pi/agent/extensions"
         - "configs/pi/agent/themes|$HOME/.pi/agent/themes"
