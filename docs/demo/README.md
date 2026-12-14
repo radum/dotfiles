@@ -45,7 +45,7 @@ asciinema cat clip1.cast clip2.cast > combined.cast
 | --- | --- | --- |
 | 1 | **Prompt, Listing & Viewing** | Starship prompt (`󰘧`, ` main`, Node/Rust indicators), `vivid` Catppuccin Mocha `LS_COLORS`, `ls` (`lsd --group-dirs first`), `l` (`lsd -la --git`), `lt` (2-level tree), `lS` (single-column), `cat` (`bat` syntax + Git gutter), `dust -d 2`, `extract` (`OMZP::extract`) |
 | 2 | **Shell Superpowers & Aliases** | `F-Sy-H` live syntax highlighting, `Ctrl+Space` inline alias expansion (`glob-alias`), `Ctrl+X Ctrl+S` (`prepend-sudo`), `Esc ;` (`pound-toggle`), `djui/alias-tips`, `pay-respects` interactive typo fix (`gti s` → `git s`), `t`, `editorconfig`, `NO_clobber` overwrite protection |
-| 3 | **Fast Search & Refactoring** | `fd -e ts`, `rg 'TODO\|FIXME\|BUG'`, `ast-grep` / `sg -p 'throw new Error($MSG)'`, `sd` find-and-replace |
+| 3 | **Fast Search & Refactoring** | `fd -e ts`, `rg 'TODO\|FIXME\|BUG'`, `ast-grep` / `ast-grep -p 'throw new Error($MSG)'`, `sd` find-and-replace |
 | 4 | **Smart Navigation** | `zoxide` (`z billing`, `z ui`, `z adr`, `z -`), Zephyr `directory` dirstack (`dirh`, `1`..`9`, `..2`, `prevd`) |
 | 5 | **Interactive Fuzzy Finding (Television)** | `alz` (`alias \| tv`), `preview` (`tv files` with `bat`), `Ctrl+T` context-aware autocomplete (`cat <Ctrl+T>` → `files`, `git switch <Ctrl+T>` → `git-branch`), `tv todo-comments`, `tv zoxide`, `tv list-channels` (90+ cables) |
 | 6 | **Magical Shell History (Atuin)** | `Ctrl+R` compact SQLite search, `Tab` to edit on prompt vs `Enter` to run, `atuin stats`, zero-fork Zsh `preexec` daily audit log (`~/.logs/shell-history-YYYY-MM-DD.log`) |

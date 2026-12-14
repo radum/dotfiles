@@ -459,7 +459,7 @@ def ch_search(r: PtyDemoRunner, idx: int, total: int) -> None:
         idx,
         total,
         "Fast Search & Structural Refactoring",
-        "fd (.gitignore-aware find) · rg (ripgrep) · ast-grep / sg (AST search) · sd (modern sed)",
+        "fd (.gitignore-aware find) · rg (ripgrep) · ast-grep / ast-grep (AST search) · sd (modern sed)",
         "3. Fast Search & Refactoring (fd, rg, ast-grep, sd)",
     )
     r.note("fd: fast, colorized, .gitignore-aware file search", pause=0.3)
@@ -468,8 +468,8 @@ def ch_search(r: PtyDemoRunner, idx: int, total: int) -> None:
     r.note("rg (ripgrep): recursive code search respecting .gitignore", pause=0.3)
     r.run_cmd("rg 'TODO|FIXME|BUG' services/ packages/", pause_after=1.6)
 
-    r.note("ast-grep (sg): structural AST code search (ignores comments & strings!)", pause=0.3)
-    r.run_cmd("sg -p 'throw new Error($MSG)' services/", pause_after=1.6)
+    r.note("ast-grep: structural AST code search (ignores comments & strings!)", pause=0.3)
+    r.run_cmd("ast-grep -p 'throw new Error($MSG)' services/", pause_after=1.6)
 
     r.note("sd: intuitive find-and-replace without sed escaping headaches", pause=0.3)
     r.run_cmd("sd 'RATE_LIMIT_RPM=120' 'RATE_LIMIT_RPM=240' .env.example && cat .env.example", pause_after=1.6)
